@@ -36,12 +36,12 @@ class SimpleHydraulicSystem:
     def comp_dMTdt(self, fEv):
         return -fEv
 
-    def forward_Euler(self, MT, dMTdt, h):
-        return MT + h * dMTdt
+    def forward_Euler(self, MT, dMTdt, dt):
+        return MT + dt * dMTdt
 
-    def Simulate(self, P2_initial, lT0, h, dt):  # Solve the ODE using the explicit Euler method
+    def Simulate(self, P2_initial, lT0, dt):  # Solve the ODE using the explicit Euler method
         # Initial conditions
-        print("Running a simulation for a simple hydraulic system.")
+        print(f"Running a simulation for a simple hydraulic system at dt={dt}.")
         P2 = P2_initial
         lT = lT0
         MT = self.rho * self.A * lT
@@ -75,7 +75,7 @@ class SimpleHydraulicSystem:
 
             # Compute the state derivative and integrating using the forward Euler method
             dMTdt = self.comp_dMTdt(fEv)
-            MT = self.forward_Euler(MT, dMTdt, h)
+            MT = self.forward_Euler(MT, dMTdt, dt)
             t = t_vector[-1] + dt
 
         MT_vector = np.array(MT_vector)
@@ -83,16 +83,17 @@ class SimpleHydraulicSystem:
         fEv_vector = np.array(fEv_vector)
         t_vector = np.array(t_vector)
 
-        print('Simulation finished. Plotting now...')
+        print('Simulation finished.')
     
         return MT_vector, lT_vector, fEv_vector, t_vector
     
 
     def plot(self, t, lT, fV):
-        fig, ax = plt.subplots(2, 1, figsize=(8, 7), sharex=True)
+        fig, ax = plt.subplots(2, 1, figsize=(8, 7))
 
         ax[0].set_title('Tank Level')
         ax[0].plot(t, lT, color='b', label='Tank Level ($l_T$)')
+        ax[0].set_xlabel(f'Time [s]')
         ax[0].hlines(0.1, min(t), max(t), color='r', linestyle='--', label='$l_T=0.1$m')
         ax[0].set_ylabel(f'Tank Level $y_T$ [m]')
         ax[0].legend()
@@ -109,7 +110,7 @@ class SimpleHydraulicSystem:
         fig.savefig(f'Exercise_4_Plots')
         print('Plots saved.')
     
-
-SHS = SimpleHydraulicSystem()
-MT, lT, fEv, t = SHS.Simulate(P2_initial=1.08e5, lT0=1.0, h=0.001, dt=0.001)
-SHS.plot(t=t, lT=lT, fV=fEv)
+if __name__ == '__main__':
+    SHS = SimpleHydraulicSystem()
+    MT, lT, fEv, t = SHS.Simulate(P2_initial=1.08e5, lT0=1.0, dt=0.001)
+    SHS.plot(t=t, lT=lT, fV=fEv)
