@@ -1,10 +1,15 @@
+"""
+Simple_Hydraulic_System.py: Simulate the time evolution of the tank level and mass flow rate through a valve of a 
+simple hydraulic system.
+"""
+
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import newton
 
 class SimpleHydraulicSystem:
     def __init__(self):
-        self.P0 = 101325  # [Pa]
+        self.P0 = 1E5  # [Pa]
         self.P3 = 1E5  # [Pa]
         self.A = 10E-2  # [m^2]
         self.rho = 998  # [kg/s]
@@ -36,12 +41,12 @@ class SimpleHydraulicSystem:
     def comp_dMTdt(self, fEv):
         return -fEv
 
-    def forward_Euler(self, MT, dMTdt, dt):
-        return MT + dt * dMTdt
+    def forward_Euler(self, MT, dMTdt, delta_t):
+        return MT + delta_t * dMTdt
 
-    def Simulate(self, P2_initial, lT0, dt):  # Solve the ODE using the explicit Euler method
+    def Simulate(self, P2_initial, lT0, delta_t):  # Solve the ODE using the explicit Euler method
         # Initial conditions
-        print(f"Running a simulation for a simple hydraulic system at dt={dt}.")
+        print(f"Running a simulation for a simple hydraulic system at delta_t={delta_t}.")
         P2 = P2_initial
         lT = lT0
         MT = self.rho * self.A * lT
@@ -75,8 +80,8 @@ class SimpleHydraulicSystem:
 
             # Compute the state derivative and integrating using the forward Euler method
             dMTdt = self.comp_dMTdt(fEv)
-            MT = self.forward_Euler(MT, dMTdt, dt)
-            t = t_vector[-1] + dt
+            MT = self.forward_Euler(MT, dMTdt, delta_t)
+            t = t_vector[-1] + delta_t
 
         MT_vector = np.array(MT_vector)
         lT_vector = np.array(lT_vector)
@@ -95,6 +100,7 @@ class SimpleHydraulicSystem:
         ax[0].plot(t, lT, color='b', label='Tank Level ($l_T$)')
         ax[0].set_xlabel(f'Time [s]')
         ax[0].hlines(0.1, min(t), max(t), color='r', linestyle='--', label='$l_T=0.1$m')
+        ax[0].set_xlim(min(t), max(t))
         ax[0].set_ylabel(f'Tank Level $y_T$ [m]')
         ax[0].legend()
         ax[0].grid(True)
@@ -102,6 +108,7 @@ class SimpleHydraulicSystem:
         ax[1].set_title('Flow Rate Through the Valve')
         ax[1].plot(t, fV, color='g', label='Flow Rate Through the Valve ($f_V$)')
         ax[1].set_xlabel(f'Time [s]')
+        ax[1].set_xlim(min(t), max(t))
         ax[1].set_ylabel(f'Flow Rate $f_V$ [kg/s]')
         ax[1].legend()
         ax[1].grid(True)
@@ -112,5 +119,5 @@ class SimpleHydraulicSystem:
     
 if __name__ == '__main__':
     SHS = SimpleHydraulicSystem()
-    MT, lT, fEv, t = SHS.Simulate(P2_initial=1.08e5, lT0=1.0, dt=0.001)
+    MT, lT, fEv, t = SHS.Simulate(P2_initial=1.08e5, lT0=1.0, delta_t=0.001)
     SHS.plot(t=t, lT=lT, fV=fEv)

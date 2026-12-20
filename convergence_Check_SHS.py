@@ -1,5 +1,8 @@
+"""
+convergence_Check_SHS.py: Check that the solution changes by less than 1% when the time step is halved.
+"""
+
 import numpy as np
-import matplotlib.pyplot as plt
 from Simple_Hydraulic_System import SimpleHydraulicSystem 
 
 def convergence_check(sol2, sol1):
@@ -10,9 +13,9 @@ def convergence_check(sol2, sol1):
     return diff, ind
 
 SHS = SimpleHydraulicSystem()
-test_dt = 2
-MT1, lT1, fEv1, t = SHS.Simulate(P2_initial=1.08e5, lT0=1.0, dt=test_dt)
-MT2, lT2, fEv2, _ = SHS.Simulate(P2_initial=1.08e5, lT0=1.0, dt=test_dt/2)
+test_dt = 0.001
+MT1, lT1, fEv1, t = SHS.Simulate(P2_initial=1.08e5, lT0=1.0, delta_t=test_dt)
+MT2, lT2, fEv2, _ = SHS.Simulate(P2_initial=1.08e5, lT0=1.0, delta_t=test_dt/2)
 
 MTdiff, indMTdiff = convergence_check(MT2, MT1)
 lTdiff, indlTdiff = convergence_check(lT2, lT1)
